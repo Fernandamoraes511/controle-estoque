@@ -194,25 +194,3 @@ erDiagram
     PRODUTOS ||..o{ MOVIMENTACOES : "registra (sem FK)"
 ```
 
-## Como explicar este diagrama na apresentação
-
-1. **Herança/Polimorfismo:** `Produto` é a superclasse; `ProdutoPerecivel`
-   e `ProdutoNaoPerecivel` sobrescrevem `info_extra()`: mesmo método,
-   comportamentos diferentes (validade vs. garantia).
-2. **Composição:** `Estoque` **é dono** de `Produto`, `Fornecedor` e
-   `MovimentacaoEstoque`. Se o objeto `Estoque` deixar de existir, essas
-   listas também deixam.
-3. **Padrão Repository (`RepositorioSQLite`):** é a única classe que
-   conhece SQL. As classes de domínio não sabem que existe um banco, então
-   dá para trocar o banco sem mexer nas regras de negócio.
-4. **Interface separada da regra de negócio (`AppEstoque`):** a janela só
-   lê o que o usuário digitou, chama `Estoque` e mostra o resultado. A
-   conversão e a validação dos textos ficam em `Validacao`, que é testável
-   sem abrir janela.
-5. **Responsabilidade única:** `Relatorio` só lê o `Estoque`; não altera dados.
-6. **Hierarquia de exceções:** todas herdam de `EstoqueError`, então a
-   interface trata qualquer erro do domínio com um único `except`.
-7. **Por que `movimentacoes` não tem chave estrangeira para `produtos`:**
-   o histórico deve continuar existindo mesmo se o produto for removido.
-   Já `fornecedor_produto` tem FK com `ON DELETE CASCADE`: se o produto ou
-   o fornecedor some, o vínculo some junto.
